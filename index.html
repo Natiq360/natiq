@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المُعرِب</title>
+<meta name="claude:search" content="صفحة لإعراب الجمل العربية. يكتب المستخدم جملة ويضغط «أعرب» فيظهر إعراب كل كلمة في بطاقات بألوان زمردية وذهبية.">
+<style>
+:root{--bg:#f7f2e7;--card:#fff;--ink:#26332f;--main:#1f4e46;--gold:#b8923f;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#12201d;--card:#1b2e2a;--ink:#eee8da;--main:#8fd0c0;--gold:#d8b76a;--on:#10201c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#12201d;--card:#1b2e2a;--ink:#eee8da;--main:#8fd0c0;--gold:#d8b76a;--on:#10201c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.8 Tahoma,Arial,sans-serif}
+main{max-width:640px;margin:auto;padding:20px 16px}
+h1{color:var(--main);text-align:center;margin:0 0 12px}
+textarea,button{font:inherit;border-radius:12px}
+textarea{width:100%;box-sizing:border-box;padding:12px;border:2px solid var(--gold);background:var(--card);color:var(--ink)}
+button{cursor:pointer;border:1px solid var(--gold);background:var(--card);color:var(--ink);padding:4px 12px;margin:4px 0 4px 6px}
+#go{width:100%;background:var(--main);color:var(--on);padding:10px;margin:8px 0}
+.c{background:var(--card);border-right:5px solid var(--gold);border-radius:12px;padding:10px 14px;margin:10px 0}
+.c b{color:var(--main);font-size:1.25em;display:block}
+small{display:block;opacity:.8}
+</style>
+</head>
+<body>
+<main>
+<h1>المُعرِب</h1>
+<textarea id="q" rows="3" maxlength="300" aria-label="الجملة" placeholder="اكتب جملة عربية، ويُفضَّل تشكيلها"></textarea>
+<div id="ex"></div>
+<button id="go">أعرب</button>
+<div id="msg" role="status"></div>
+<div id="out"></div>
+<small>الإعراب مولَّد بالذكاء الاصطناعي وقد يخطئ، فراجعه مع مدرّسك أو كتاب نحو.</small>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+for(const s of ['العلمُ نورٌ','إنما يخشى اللهَ من عبادِه العلماءُ','في الدارِ رجلٌ']){
+ const b=document.createElement('button');b.textContent=s;b.onclick=()=>$('q').value=s;$('ex').append(b);}
+function add(title,text){const d=document.createElement('div');d.className='c';const b=document.createElement('b');b.textContent=title;const p=document.createElement('span');p.textContent=text;d.append(b,p);$('out').append(d);}
+$('go').onclick=async()=>{
+ const q=$('q').value.trim();$('out').textContent='';
+ if(!q){$('msg').textContent='اكتب جملة أولًا.';return;}
+ $('go').disabled=true;$('msg').textContent='جارٍ الإعراب…';
+ try{
+  const res=await fetch('/api/irab',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})});
+  const r=await res.json();
+  if(r.error){$('msg').textContent=r.error;return;}
+  for(const w of r.words)add(w.word,w.irab);
+  if(r.note)add('ملاحظة',r.note);
+  $('msg').textContent='';
+ }catch(e){$('msg').textContent='تعذّر الاتصال، حاول مرة أخرى.';}
+ finally{$('go').disabled=false;}
+};
+</script>
+</body>
+</html>
