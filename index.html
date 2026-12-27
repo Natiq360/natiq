@@ -398,21 +398,21 @@ function magic(add,v,t){const i=+t||0;
   let done=false;add('button','✅ قرأتُها','row',()=>{if(!done){done=true;win(add);}});add('button','التالي ⬅','row',go('wr-'+(i+1)%W3.length));return;}
  if(v=='wo'){add('h2','🎤 امتحاني الشفوي');const q=O3[i];add('div','سؤال '+num(i+1)+' : '+q[0],'c');add('button','🔊 اسمع السؤال','big',()=>voice(0,q[0]));add('p','أجب بصوت عالٍ، ثم قارن.','sub');
   const d=add('details','','c');d.append(el('summary','✅ الجواب النموذجي'),el('p',q[1]));let done=false;add('button','🌟 أجبتُ صحيحًا','row',()=>{if(!done){done=true;win(add);}});add('button','السؤال التالي ⬅','row',go('wo-'+(i+1)%O3.length));return;}
- if(!t){add('h2','✍️ أكتب وأتقوّى');add('button','✨ القلم السحري','big',go('ww-l0'));add('button','👂 إملاء: اسمع واكتب','big',go('ww-d0')).style.marginTop='12px';return;}
+ if(!t){add('h2','✍️ أكتب وأتقوّى');add('button','✨ القلم السحري: الحروف','big',go('ww-l0'));add('button','🪄 القلم السحري: الكلمات','big',go('ww-w0')).style.marginTop='12px';add('button','👂 إملاء: اسمع واكتب','big',go('ww-d0')).style.marginTop='12px';return;}
  const n=+t.slice(1)||0;
  if(t[0]=='d'){add('h2','👂 اسمع واكتب');add('button','🔊 اسمع الكلمة','big',()=>voice(5+n,W3[n]));const x=add('input','','c');x.dir='rtl';x.placeholder='اكتب هنا';x.style.fontSize='28px';let done=false;
   add('button','صحّح ✔','row',()=>{const bare=w=>w.replace(/[\u064B-\u0652\u0640\s]/g,'');if(bare(x.value)==bare(W3[n])){if(!done){done=true;win(add);}}else{retry();x.style.outline='3px solid #c0392b';}});add('button','التالي ⬅','row',go('ww-d'+(n+1)%W3.length));return;}
- const L=[...'أبتثجحخدذرزسشصضطظعغفقكلمنهوي'],ch=L[n];add('h2','✨ تتبّع الحرف: '+ch);
+ const L=[...'أبتثجحخدذرزسشصضطظعغفقكلمنهوي'],word=t[0]=='w',ch=word?W3[n].replace(/[\u064B-\u0652]/g,''):L[n];add('h2',word?P3[n]+' تتبّع الكلمة: '+ch:'✨ تتبّع الحرف: '+ch);if(word)add('button','🔊 اسمع الكلمة','row',()=>voice(5+n,W3[n]));
  const c=add('canvas','','c');c.width=c.height=300;c.style.cssText='width:100%;max-width:300px;display:block;margin:auto;touch-action:none;background:#fff';
- const g=c.getContext('2d'),glyph=(x,col)=>{x.fillStyle=col;x.font='220px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,150,150);};
+ const g=c.getContext('2d'),glyph=(x,col)=>{x.fillStyle=col;x.font=(word?'120px':'220px')+' serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,150,150,280);};
  const mk2=()=>{const m=document.createElement('canvas');m.width=m.height=300;return m.getContext('2d');},mask=mk2(),ink=mk2();glyph(mask,'#000');
  const clear=()=>{g.clearRect(0,0,300,300);ink.clearRect(0,0,300,300);glyph(g,'#ddd');};clear();let last,count=0;
  const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height];};
  c.onpointerdown=e=>{last=pos(e);c.setPointerCapture(e.pointerId);};c.onpointerup=c.onpointercancel=()=>last=null;
- c.onpointermove=e=>{if(!last)return;const now=pos(e);[[g,'#e8a020'],[ink,'#000']].forEach(([x,col])=>{x.strokeStyle=col;x.lineWidth=22;x.lineCap='round';x.beginPath();x.moveTo(...last);x.lineTo(...now);x.stroke();});if(++count%9==0){g.font='16px serif';g.fillText('✨',now[0]+12,now[1]-12);}last=now;};
+ c.onpointermove=e=>{if(!last)return;const now=pos(e);[[g,'#e8a020'],[ink,'#000']].forEach(([x,col])=>{x.strokeStyle=col;x.lineWidth=word?14:22;x.lineCap='round';x.beginPath();x.moveTo(...last);x.lineTo(...now);x.stroke();});if(++count%9==0){g.font='16px serif';g.fillText('✨',now[0]+12,now[1]-12);}last=now;};
  add('button','✔ انتهيت','big',()=>{const a=mask.getImageData(0,0,300,300).data,b=ink.getImageData(0,0,300,300).data;let m=0,hit=0,all=0;for(let k=3;k<a.length;k+=4){if(a[k]>99)m++;if(b[k]>99){all++;if(a[k]>99)hit++;}}
   if(hit>m*.55&&hit>all*.3)win(add);else retry();});
- add('button','🧽 امسح','row',clear);add('button','الحرف التالي ⬅','row',go('ww-l'+(n+1)%L.length));}
+ add('button','🧽 امسح','row',clear);add('button',word?'الكلمة التالية ⬅':'الحرف التالي ⬅','row',go(word?'ww-w'+(n+1)%W3.length:'ww-l'+(n+1)%L.length));}
 function three(add,v,t){add('button','⬅ رجوع','',go(v=='w'?'':v=='wg'||v=='wr'||v=='wo'?'w':v=='ww'?(t?'ww':'w'):v=='wp'?(t?'wp':'w'):(t?'wq':'w')));
  if(v=='w'){add('h1','الناطق العربي');add('p','اللغة العربية للصف الثالث الابتدائي','sub');add('div','🐝 أنا النحلة نونة، هيا نقرأ ونكتب معًا!','c');add('button','👋 اسمع الترحيب','row',()=>voice(1,'أهلاً يا بطل، هيا نقرأ معاً'));[['🔊 اقرأ معي','wr'],['✍️ أكتب وأتقوّى','ww'],['🎤 امتحاني الشفوي','wo'],['🌱 حديقتي','wg']].forEach(([a,b])=>add('button',a,'big',go(b)).style.marginBottom='12px');add('button','📚 القراءة والتعبير','big',go('wq'));add('button','🎮 ساحة التحدي','big',go('wp')).style.marginTop='12px';add('p','قصص دروس القراءة ستُضاف قريبًا 🌱','sub');return;}
  if(v=='wg'||v=='wr'||v=='ww'||v=='wo'){magic(add,v,t);return;}
